@@ -25,7 +25,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://foreverjewells.com'),
+  metadataBase: new URL('https://foreverjewells.com'),
   title: {
     default: "ForeverJewells | Moissanite Solitaire Rings & Fine Jewelry",
     template: "%s | ForeverJewells",

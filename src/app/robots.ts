@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/', '/admin/'],
     },
-    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://foreverjewells.com'}/sitemap.xml`,
+    sitemap: 'https://foreverjewells.com/sitemap.xml',
   };
 }
