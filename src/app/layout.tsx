@@ -26,18 +26,113 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://foreverjewells.com'),
-  title: "ForeverJewells | Moissanite Solitaire Rings & Fine Jewelry",
-  description: "Discover certified VVS1 D-Color Moissanite solitaire rings, eternity bands, and bespoke fine jewelry. 100% Lifetime Buyback, GRA certified, and free insured delivery across India.",
-  authors: [
-    { name: "Aman Singh" },
-    { name: "Ayush Choudhary" }
-  ],
-  creator: "Aman Singh & Ayush Choudhary",
-  publisher: "ForeverJewells",
-  other: {
-    "developer": "Aman Singh & Ayush Choudhary",
-    "developed-by": "Aman Singh & Ayush Choudhary",
+  title: {
+    default: "ForeverJewells | Moissanite Solitaire Rings & Fine Jewelry",
+    template: "%s | ForeverJewells",
   },
+  description: "Discover certified VVS1 D-Color Moissanite solitaire rings, eternity bands, and bespoke fine jewelry by ForeverJewells. 100% Lifetime Buyback, GRA certified, and free insured delivery across India.",
+  keywords: [
+    "foreverjewells",
+    "foreverjewels",
+    "forever jewels",
+    "forever jewel",
+    "forever jewells",
+    "foreverjewells.com",
+    "forever",
+    "moissanite rings india",
+    "solitaire rings",
+    "engagement rings jaipur",
+    "bespoke fine jewelry",
+    "vvs1 moissanite diamond",
+  ],
+  authors: [
+    { name: "ForeverJewells" }
+  ],
+  creator: "ForeverJewells",
+  publisher: "ForeverJewells",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    title: "ForeverJewells | Moissanite Solitaire Rings & Fine Jewelry",
+    description: "Discover certified VVS1 D-Color Moissanite solitaire rings, eternity bands, and bespoke fine jewelry by ForeverJewells.",
+    url: "https://foreverjewells.com",
+    siteName: "ForeverJewells",
+    locale: "en_IN",
+    type: "website",
+    images: [
+      {
+        url: "/images/diamond_shapes_banner.jpg",
+        width: 1200,
+        height: 630,
+        alt: "ForeverJewells Moissanite Jewelry",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ForeverJewells | Moissanite Solitaire Rings & Fine Jewelry",
+    description: "Certified VVS1 D-Color Moissanite jewelry handcrafted in Jaipur by ForeverJewells.",
+    images: ["/images/diamond_shapes_banner.jpg"],
+  },
+  alternates: {
+    canonical: "https://foreverjewells.com",
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://foreverjewells.com/#website",
+      "url": "https://foreverjewells.com",
+      "name": "ForeverJewells",
+      "alternateName": [
+        "Forever Jewels",
+        "ForeverJewels",
+        "Forever Jewell",
+        "foreverjewells.com",
+        "Forever"
+      ],
+      "description": "Certified VVS1 D-Color Moissanite Solitaire Rings & Bespoke Fine Jewelry"
+    },
+    {
+      "@type": "JewelryStore",
+      "@id": "https://foreverjewells.com/#organization",
+      "name": "ForeverJewells",
+      "alternateName": [
+        "Forever Jewels",
+        "ForeverJewels",
+        "Forever Jewell",
+        "ForeverJewellStudio"
+      ],
+      "url": "https://foreverjewells.com",
+      "logo": "https://foreverjewells.com/images/logo.jpg",
+      "image": "https://foreverjewells.com/images/diamond_shapes_banner.jpg",
+      "telephone": "+91-98289-30454",
+      "email": "foreverjewels98@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Jaipur",
+        "addressRegion": "Rajasthan",
+        "addressCountry": "IN"
+      },
+      "priceRange": "₹₹₹",
+      "sameAs": [
+        "https://www.instagram.com/foreverjewellstudio/",
+        "https://www.etsy.com/shop/foreverjewellstudio"
+      ]
+    }
+  ]
 };
 
 export default function RootLayout({
@@ -48,6 +143,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} ${inter.variable} overflow-x-hidden max-w-full`}>
       <body className="min-h-screen flex flex-col font-sans bg-[#FFF0F5] text-[#18181B] selection:bg-[#D39EAA] selection:text-white antialiased overflow-x-hidden max-w-full w-full">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <div id="google_translate_element" style={{ display: 'none' }}></div>
         <Script
           src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
