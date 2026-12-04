@@ -211,10 +211,6 @@ export default function Footer() {
                     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
                   </svg>
                 </a>
-                <span>•</span>
-                <a href="https://www.etsy.com/shop/foreverjewellstudio?section_id=59060242" target="_blank" rel="noopener noreferrer" className="hover:text-[#F1641E] flex items-center gap-1 font-serif font-bold tracking-tight">
-                  <span>Etsy</span>
-                </a>
               </li>
             </ul>
           </div>

@@ -71,7 +71,7 @@ export default function WokeAccordions({ product, selectedMetal, selectedCarat }
               Item Details & Description
             </span>
             <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-[#FAF3E0] text-[#8C6A1F] border border-[#8C6A1F]/30 rounded-xs">
-              Etsy Atelier Specs
+              Atelier Specs
             </span>
           </div>
           <ChevronDown

@@ -147,21 +147,6 @@ export default function Header() {
                 </button>
 
 
-                {/* Etsy Shop Button */}
-                <a
-                  href="https://www.etsy.com/shop/foreverjewellstudio?section_id=59060242"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex text-[#FFF0F5] hover:text-[#D39EAA] transition-colors p-1 items-center justify-center group"
-                  title="Visit our Etsy Shop"
-                >
-                  <div className="bg-[#F1641E] text-white px-2 sm:px-2.5 h-6 flex items-center justify-center rounded shadow-sm group-hover:scale-105 transition-all">
-                    <span className="font-serif font-bold text-[11px] sm:text-[12px] leading-none tracking-wide">
-                      Etsy
-                    </span>
-                  </div>
-                </a>
-
                 {/* Search Button */}
                 <button
                   onClick={() => setIsSearchOpen(true)}

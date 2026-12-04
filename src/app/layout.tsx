@@ -128,8 +128,7 @@ const jsonLd = {
       },
       "priceRange": "₹₹₹",
       "sameAs": [
-        "https://www.instagram.com/foreverjewellstudio/",
-        "https://www.etsy.com/shop/foreverjewellstudio"
+        "https://www.instagram.com/foreverjewellstudio/"
       ]
     }
   ]
