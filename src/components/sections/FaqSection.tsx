@@ -48,8 +48,25 @@ export default function FaqSection() {
     setOpenIdx(openIdx === idx ? null : idx);
   };
 
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+
   return (
     <section id="faqs" className="py-20 bg-[#FFF0F5] border-t border-[#E8E5DF]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-14">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#F4E8C1]/60 text-[#8C6A1F] rounded-full text-xs font-sans font-bold tracking-widest uppercase mb-3">

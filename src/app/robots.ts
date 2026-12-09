@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/admin/'],
+      disallow: ['/api/', '/admin/', '/burger/', '/checkout/', '/cart/', '/my-orders/', '/wishlist/'],
     },
-    sitemap: 'https://foreverjewells.com/sitemap.xml',
+    sitemap: 'https://www.foreverjewells.com/sitemap.xml',
   };
 }

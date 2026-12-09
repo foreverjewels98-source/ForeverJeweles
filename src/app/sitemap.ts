@@ -1,11 +1,25 @@
 import { MetadataRoute } from 'next';
 import { products } from '@/lib/data';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://foreverjewells.com';
+export const revalidate = 3600;
 
-  const productUrls: MetadataRoute.Sitemap = products.map((p) => ({
-    url: `${baseUrl}/products/${p.slug}`,
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = 'https://www.foreverjewells.com';
+
+  // Start with full static catalog (281+ products) and merge any newly added DB products
+  const slugSet = new Set<string>(products.map((p) => p.slug).filter(Boolean));
+  try {
+    const { prisma } = await import('@/lib/prisma');
+    const dbSlugs = await prisma.product.findMany({ select: { slug: true } });
+    for (const row of dbSlugs) {
+      if (row.slug) slugSet.add(row.slug);
+    }
+  } catch {
+    // Fallback cleanly to static catalog when DB is unavailable during build
+  }
+
+  const productUrls: MetadataRoute.Sitemap = Array.from(slugSet).map((slug) => ({
+    url: `${baseUrl}/products/${slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',
     priority: 0.8,
@@ -15,13 +29,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'rings',
     'band',
     'ring-set',
+    'necklace',
     'pendant',
     'earrings',
+    'bracelet',
+    'lesbian-ring',
+    'nose-ring',
+    'belly-rings',
   ].map((cat) => ({
     url: `${baseUrl}/category/${cat}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',
-    priority: 0.7,
+    priority: 0.75,
   }));
 
   return [
@@ -41,7 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/contact`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
-      priority: 0.5,
+      priority: 0.6,
     },
     ...categoryUrls,
     ...productUrls,

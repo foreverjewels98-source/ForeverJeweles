@@ -25,25 +25,29 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://foreverjewells.com'),
+  metadataBase: new URL('https://www.foreverjewells.com'),
   title: {
-    default: "ForeverJewells | Moissanite Solitaire Rings & Fine Jewelry",
+    default: "ForeverJewells | Best Jeweler in India for Moissanite & Fine Jewelry",
     template: "%s | ForeverJewells",
   },
-  description: "Discover certified VVS1 D-Color Moissanite solitaire rings, eternity bands, and bespoke fine jewelry by ForeverJewells. 100% Lifetime Buyback, GRA certified, and free insured delivery across India.",
+  description: "ForeverJewells is India's premier destination for GRA-certified VVS1 D-Color Moissanite solitaire rings, BIS hallmarked 14K & 18K gold, and 925 sterling silver fine jewelry. 100% Lifetime Buyback & free insured delivery across India & worldwide.",
   keywords: [
     "foreverjewells",
-    "foreverjewels",
-    "forever jewels",
-    "forever jewel",
     "forever jewells",
+    "forever jewels",
+    "foreverjewels",
+    "forever jewel",
     "foreverjewells.com",
-    "forever",
-    "moissanite rings india",
-    "solitaire rings",
-    "engagement rings jaipur",
-    "bespoke fine jewelry",
-    "vvs1 moissanite diamond",
+    "best jeweler in india",
+    "best jeweller in india",
+    "best moissanite jewelry in india",
+    "best online jewelry store india",
+    "moissanite engagement rings india",
+    "solitaire rings jaipur",
+    "certified vvs1 moissanite rings",
+    "bespoke fine jewelry india",
+    "925 sterling silver rings india",
+    "bis hallmarked gold rings",
   ],
   authors: [
     { name: "ForeverJewells" }
@@ -62,9 +66,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "ForeverJewells | Moissanite Solitaire Rings & Fine Jewelry",
-    description: "Discover certified VVS1 D-Color Moissanite solitaire rings, eternity bands, and bespoke fine jewelry by ForeverJewells.",
-    url: "https://foreverjewells.com",
+    title: "ForeverJewells | Best Jeweler in India for Moissanite & Fine Jewelry",
+    description: "Discover GRA-certified VVS1 D-Color Moissanite solitaire rings, eternity bands, and handcrafted fine jewelry by ForeverJewells. Free insured delivery across India.",
+    url: "https://www.foreverjewells.com",
     siteName: "ForeverJewells",
     locale: "en_IN",
     type: "website",
@@ -73,18 +77,15 @@ export const metadata: Metadata = {
         url: "/images/diamond_shapes_banner.jpg",
         width: 1200,
         height: 630,
-        alt: "ForeverJewells Moissanite Jewelry",
+        alt: "ForeverJewells Moissanite Jewelry India",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ForeverJewells | Moissanite Solitaire Rings & Fine Jewelry",
-    description: "Certified VVS1 D-Color Moissanite jewelry handcrafted in Jaipur by ForeverJewells.",
+    title: "ForeverJewells | Best Jeweler in India for Moissanite & Fine Jewelry",
+    description: "Certified VVS1 D-Color Moissanite & BIS hallmarked gold jewelry handcrafted in Jaipur by ForeverJewells.",
     images: ["/images/diamond_shapes_banner.jpg"],
-  },
-  alternates: {
-    canonical: "https://foreverjewells.com",
   },
 };
 
@@ -93,40 +94,63 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://foreverjewells.com/#website",
-      "url": "https://foreverjewells.com",
+      "@id": "https://www.foreverjewells.com/#website",
+      "url": "https://www.foreverjewells.com",
       "name": "ForeverJewells",
       "alternateName": [
+        "Forever Jewells",
         "Forever Jewels",
         "ForeverJewels",
         "Forever Jewell",
-        "foreverjewells.com",
-        "Forever"
+        "foreverjewells.com"
       ],
-      "description": "Certified VVS1 D-Color Moissanite Solitaire Rings & Bespoke Fine Jewelry"
+      "description": "Certified VVS1 D-Color Moissanite Solitaire Rings & Bespoke Fine Jewelry in India",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://www.foreverjewells.com/search?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
     },
     {
       "@type": "JewelryStore",
-      "@id": "https://foreverjewells.com/#organization",
+      "@id": "https://www.foreverjewells.com/#organization",
       "name": "ForeverJewells",
       "alternateName": [
+        "Forever Jewells",
         "Forever Jewels",
         "ForeverJewels",
         "Forever Jewell",
         "ForeverJewellStudio"
       ],
-      "url": "https://foreverjewells.com",
-      "logo": "https://foreverjewells.com/images/logo.jpg",
-      "image": "https://foreverjewells.com/images/diamond_shapes_banner.jpg",
+      "url": "https://www.foreverjewells.com",
+      "logo": "https://www.foreverjewells.com/images/logo.jpg",
+      "image": "https://www.foreverjewells.com/images/diamond_shapes_banner.jpg",
+      "description": "Handcrafted GRA-certified VVS1 D-Color Moissanite solitaire rings, bridal sets, wedding bands, and BIS hallmarked gold fine jewelry from Jaipur, India.",
       "telephone": "+91-98289-30454",
-      "email": "foreverjewels98@gmail.com",
+      "email": "Foreverjewels98@gmail.com",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Jaipur",
         "addressRegion": "Rajasthan",
         "addressCountry": "IN"
       },
+      "areaServed": [
+        { "@type": "Country", "name": "India" },
+        { "@type": "Place", "name": "Worldwide" }
+      ],
       "priceRange": "₹₹₹",
+      "currenciesAccepted": "INR, USD, GBP, EUR",
+      "paymentAccepted": "UPI, Credit Card, Debit Card, NetBanking",
+      "knowsAbout": [
+        "Moissanite Engagement Rings",
+        "Solitaire Diamond Alternatives",
+        "925 Sterling Silver Jewelry",
+        "14K and 18K Solid Gold Fine Jewelry",
+        "Custom Bespoke Jewelry Design"
+      ],
       "sameAs": [
         "https://www.instagram.com/foreverjewellstudio/"
       ]

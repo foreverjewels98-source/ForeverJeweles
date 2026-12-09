@@ -14,8 +14,10 @@ interface AdminSession {
   expiresAt: number;
 }
 
-// In-memory security store (cleared on server restart)
+// In-memory security store (best-effort replay/rate guard within warm instance; tokens themselves are stateless HMAC)
 const twoFactorSessions = new Map<string, TwoFactorSession>();
+const usedOtpNonces = new Set<string>();
+const otpAttempts = new Map<string, number>();
 const activeAdminTokens = new Set<string>();
 const adminSessions = new Map<string, AdminSession>();
 
@@ -35,13 +37,13 @@ interface AdminUser {
 export function getAllowedAdminEmails(): string[] {
   const allowed = new Set<string>();
 
-  // 1. Primary admin (Ayush)
+  // 1. Primary admin (Store Owner)
   const primary = (process.env.ADMIN_2FA_EMAIL || process.env.ADMIN_NOTIFICATION_EMAIL || process.env.STORE_OWNER_EMAIL || 'Foreverjewels98@gmail.com').trim().toLowerCase();
   allowed.add(primary);
 
-  // 2. Secondary admin email
-  const secondary = (process.env.ADMIN_SECONDARY_EMAIL || process.env.STORE_OWNER_EMAIL || 'Foreverjewels98@gmail.com').trim().toLowerCase();
-  if (secondary) allowed.add(secondary);
+  // 2. Optional secondary admin email
+  const secondary = (process.env.ADMIN_SECONDARY_EMAIL || '').trim().toLowerCase();
+  if (secondary && secondary.includes('@')) allowed.add(secondary);
 
   // 3. Comma-separated list from ADMIN_ALLOWED_EMAILS
   const extra = process.env.ADMIN_ALLOWED_EMAILS;
@@ -66,8 +68,8 @@ export function isAllowedAdminEmail(email?: string | null): boolean {
   return getAllowedAdminEmails().includes(clean);
 }
 
-const primaryAdmin = process.env.ADMIN_2FA_EMAIL || process.env.ADMIN_NOTIFICATION_EMAIL || 'Foreverjewels98@gmail.com';
-const secondaryAdmin = process.env.ADMIN_SECONDARY_EMAIL || process.env.STORE_OWNER_EMAIL || 'Foreverjewels98@gmail.com';
+const primaryAdmin = (process.env.ADMIN_2FA_EMAIL || process.env.ADMIN_NOTIFICATION_EMAIL || process.env.STORE_OWNER_EMAIL || 'Foreverjewels98@gmail.com').trim();
+const secondaryAdmin = (process.env.ADMIN_SECONDARY_EMAIL || '').trim();
 
 const adminTeam: AdminUser[] = [
   {
@@ -76,12 +78,16 @@ const adminTeam: AdminUser[] = [
     name: 'Forever Jewels (Store Owner)',
     addedAt: '2026-09-01T00:00:00.000Z',
   },
-  {
-    email: secondaryAdmin,
-    role: 'SUPER_ADMIN',
-    name: 'Studio Manager (Secondary Admin)',
-    addedAt: '2026-09-01T00:00:00.000Z',
-  },
+  ...(secondaryAdmin && secondaryAdmin.toLowerCase() !== primaryAdmin.toLowerCase()
+    ? [
+        {
+          email: secondaryAdmin,
+          role: 'SUPER_ADMIN' as const,
+          name: 'Studio Manager (Secondary Admin)',
+          addedAt: '2026-09-01T00:00:00.000Z',
+        },
+      ]
+    : []),
 ];
 
 /**
@@ -147,26 +153,36 @@ export async function createTwoFactorChallenge(email?: string): Promise<{
   sessionId: string;
   maskedEmail: string;
   devCode?: string;
+  emailDelivered: boolean;
+  emailWarning?: string;
 }> {
   const allowed = getAllowedAdminEmails();
   const cleanInput = email?.trim().toLowerCase();
   const targetEmail = (cleanInput && allowed.includes(cleanInput))
     ? cleanInput
-    : allowed[0] || 'Foreverjewels98@gmail.com';
+    : allowed[0] || 'foreverjewels98@gmail.com';
 
-  // Generate cryptographically random 6-digit number
+  // Generate cryptographically random 6-digit number & stateless HMAC-signed session token
+  // (Works across Vercel serverless instances without shared memory)
   const otpCode = crypto.randomInt(100000, 999999).toString();
-  const sessionId = crypto.randomBytes(24).toString('hex');
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const exp = Date.now() + 5 * 60 * 1000;
+  const secret = getAdminSecret();
+  const otpHash = crypto.createHmac('sha256', secret).update(`${nonce}:${targetEmail}:${otpCode}`).digest('hex');
+  const challengePayload = { email: targetEmail, exp, nonce, otpHash };
+  const challengeB64 = Buffer.from(JSON.stringify(challengePayload)).toString('base64url');
+  const challengeSig = crypto.createHmac('sha256', secret).update(challengeB64).digest('hex');
+  const sessionId = `fjs_otp.${challengeB64}.${challengeSig}`;
 
-  // Store challenge valid for 5 minutes
+  // Also cache locally for same-instance cleanup
   twoFactorSessions.set(sessionId, {
     code: otpCode,
     email: targetEmail,
-    expiresAt: Date.now() + 5 * 60 * 1000,
+    expiresAt: exp,
     attempts: 0,
   });
 
-  // Mask email for display: a***6@gmail.com
+  // Mask email for display: f***8@gmail.com
   const [user, domain] = targetEmail.split('@');
   const maskedUser = user.length > 2 ? `${user[0]}***${user[user.length - 1]}` : `${user}***`;
   const maskedEmail = `${maskedUser}@${domain || 'gmail.com'}`;
@@ -177,9 +193,14 @@ export async function createTwoFactorChallenge(email?: string): Promise<{
   console.log(`📧 Target Email: ${targetEmail}`);
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
+  let emailDelivered = false;
+  let emailWarning: string | undefined;
+
   // Send real email via Resend if API key is present
   const resendApiKey = process.env.RESEND_API_KEY;
-  if (resendApiKey) {
+  if (!resendApiKey) {
+    emailWarning = 'RESEND_API_KEY is not configured. Check server console for OTP code.';
+  } else {
     try {
       const { Resend } = await import('resend');
       const resend = new Resend(resendApiKey);
@@ -212,7 +233,8 @@ export async function createTwoFactorChallenge(email?: string): Promise<{
 
       if (sendRes.error) {
         console.warn(`[2FA Email Warning] Direct delivery to ${targetEmail} failed:`, sendRes.error.message);
-        if (targetEmail !== 'Foreverjewels98@gmail.com') {
+        emailWarning = sendRes.error.message;
+        if (targetEmail.toLowerCase() !== 'foreverjewels98@gmail.com') {
           await resend.emails.send({
             from: `ForeverJewells <${fromEmail}>`,
             to: 'Foreverjewels98@gmail.com',
@@ -221,16 +243,18 @@ export async function createTwoFactorChallenge(email?: string): Promise<{
           }).catch(() => {});
         }
       } else {
+        emailDelivered = true;
         console.log(`[2FA ✓]: Verification email dispatched to ${targetEmail}`);
       }
     } catch (err: any) {
       console.warn('[2FA Email Warning]:', err?.message);
-      if (targetEmail !== 'Foreverjewels98@gmail.com') {
+      emailWarning = err?.message || 'Failed to dispatch OTP email.';
+      if (targetEmail.toLowerCase() !== 'foreverjewels98@gmail.com') {
         try {
           const { Resend } = await import('resend');
           const resend = new Resend(resendApiKey);
           await resend.emails.send({
-            from: `ForeverJewells <onboarding@resend.dev>`,
+            from: `ForeverJewells <${process.env.SENDER_EMAIL || 'onboarding@resend.dev'}>`,
             to: 'Foreverjewels98@gmail.com',
             subject: `🔑 [2FA Backup for ${targetEmail}]: ${otpCode}`,
             text: `Verification code for ${targetEmail}: ${otpCode}`,
@@ -244,6 +268,8 @@ export async function createTwoFactorChallenge(email?: string): Promise<{
     sessionId,
     maskedEmail,
     devCode: process.env.NODE_ENV !== 'production' ? otpCode : undefined,
+    emailDelivered,
+    emailWarning,
   };
 }
 
@@ -256,6 +282,66 @@ export function verifyTwoFactorCode(
 ): { success: boolean; token?: string; error?: string } {
   if (!sessionId || !enteredCode) {
     return { success: false, error: 'Session ID and verification code are required.' };
+  }
+
+  const cleanCode = enteredCode.trim().replace(/\s+/g, '');
+
+  // Stateless HMAC-signed challenge verification (Vercel serverless compatible)
+  if (sessionId.startsWith('fjs_otp.')) {
+    try {
+      const parts = sessionId.split('.');
+      if (parts.length !== 3) {
+        return { success: false, error: 'Invalid 2FA session. Please log in again.' };
+      }
+      const [, challengeB64, providedSig] = parts;
+      const secret = getAdminSecret();
+      const expectedSig = crypto.createHmac('sha256', secret).update(challengeB64).digest('hex');
+
+      const sigBufA = Buffer.from(providedSig, 'hex');
+      const sigBufB = Buffer.from(expectedSig, 'hex');
+      if (sigBufA.length !== sigBufB.length || !crypto.timingSafeEqual(sigBufA, sigBufB)) {
+        return { success: false, error: 'Invalid 2FA session signature. Please log in again.' };
+      }
+
+      const payload = JSON.parse(Buffer.from(challengeB64, 'base64url').toString('utf-8'));
+      if (!payload || !payload.email || !payload.exp || !payload.nonce || !payload.otpHash) {
+        return { success: false, error: 'Invalid 2FA session payload. Please log in again.' };
+      }
+
+      if (usedOtpNonces.has(payload.nonce)) {
+        return { success: false, error: 'This verification code has already been used. Please request a new code.' };
+      }
+
+      if (Date.now() > payload.exp) {
+        return { success: false, error: 'Verification code has expired. Please request a new code.' };
+      }
+
+      const attempts = (otpAttempts.get(payload.nonce) || 0) + 1;
+      otpAttempts.set(payload.nonce, attempts);
+      if (attempts > 5) {
+        usedOtpNonces.add(payload.nonce);
+        return { success: false, error: 'Too many incorrect attempts. Session invalidated.' };
+      }
+
+      const expectedOtpHash = crypto
+        .createHmac('sha256', secret)
+        .update(`${payload.nonce}:${payload.email}:${cleanCode}`)
+        .digest('hex');
+
+      const hashBufA = Buffer.from(expectedOtpHash, 'hex');
+      const hashBufB = Buffer.from(payload.otpHash, 'hex');
+      if (hashBufA.length !== hashBufB.length || !crypto.timingSafeEqual(hashBufA, hashBufB)) {
+        return { success: false, error: `Invalid code. ${Math.max(0, 5 - attempts)} attempts remaining.` };
+      }
+
+      usedOtpNonces.add(payload.nonce);
+      twoFactorSessions.delete(sessionId);
+
+      const token = generateCryptographicAdminToken(payload.email, 'SUPER_ADMIN');
+      return { success: true, token };
+    } catch (_) {
+      return { success: false, error: '2FA session expired or invalid. Please log in again.' };
+    }
   }
 
   const session = twoFactorSessions.get(sessionId);
@@ -274,7 +360,6 @@ export function verifyTwoFactorCode(
     return { success: false, error: 'Too many incorrect attempts. Session invalidated.' };
   }
 
-  const cleanCode = enteredCode.trim().replace(/\s+/g, '');
   if (cleanCode !== session.code) {
     return { success: false, error: `Invalid code. ${5 - session.attempts} attempts remaining.` };
   }

@@ -96,9 +96,13 @@ export async function POST(req: Request) {
         step: '2FA_REQUIRED',
         sessionId: challenge.sessionId,
         maskedEmail: challenge.maskedEmail,
+        emailDelivered: challenge.emailDelivered,
+        emailWarning: challenge.emailWarning,
         // In local development, also provide the code so you don't have to check email during quick tests
         devCode: challenge.devCode,
-        message: `Security code dispatched to ${challenge.maskedEmail}`,
+        message: challenge.emailDelivered
+          ? `Security code dispatched to ${challenge.maskedEmail}`
+          : `Email delivery blocked by mail provider; use local dev code or update RESEND_API_KEY.`,
       });
     }
 

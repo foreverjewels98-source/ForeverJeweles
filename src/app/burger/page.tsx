@@ -162,6 +162,7 @@ export default function AdminBurgerPage() {
   const [otpCode, setOtpCode] = useState<string>('');
   const [isAuthLoading, setIsAuthLoading] = useState<boolean>(false);
   const [devCodeHint, setDevCodeHint] = useState<string>('');
+  const [emailWarning, setEmailWarning] = useState<string>('');
   const [resendCooldown, setResendCooldown] = useState<number>(0);
   const [adminTeamList, setAdminTeamList] = useState<{ email: string; role: string; name: string }[]>([]);
   const [isAdminTeamModalOpen, setIsAdminTeamModalOpen] = useState<boolean>(false);
@@ -387,6 +388,7 @@ export default function AdminBurgerPage() {
         setAuthStep('2FA_OTP');
         setTwoFactorSessionId(data.sessionId);
         setMaskedEmail(data.maskedEmail);
+        setEmailWarning(data.emailWarning || '');
         if (data.devCode) setDevCodeHint(data.devCode);
         setResendCooldown(30);
       } else {
@@ -451,6 +453,7 @@ export default function AdminBurgerPage() {
       const data = await res.json();
       if (data.success && data.sessionId) {
         setTwoFactorSessionId(data.sessionId);
+        setEmailWarning(data.emailWarning || '');
         if (data.devCode) setDevCodeHint(data.devCode);
         setResendCooldown(30);
         showToast('A new 6-digit verification code has been dispatched.');
@@ -481,6 +484,7 @@ export default function AdminBurgerPage() {
     setEnteredPin('');
     setOtpCode('');
     setDevCodeHint('');
+    setEmailWarning('');
   };
 
   const handleAddAdmin = async (e: React.FormEvent) => {
@@ -1473,6 +1477,12 @@ export default function AdminBurgerPage() {
                   A 6-digit one-time code was sent to <strong className="text-white">{maskedEmail}</strong>. Valid for 5 minutes.
                 </p>
               </div>
+
+              {emailWarning && (
+                <div className="mb-3 px-3 py-2 bg-amber-950/70 border border-amber-500/40 rounded-lg text-[11px] text-amber-200 text-left leading-relaxed">
+                  <strong>Email Note:</strong> {emailWarning}
+                </div>
+              )}
 
               {devCodeHint && (
                 <div className="mb-3 px-3 py-1.5 bg-[#D39EAA]/10 border border-[#D39EAA]/30 rounded-lg text-xs font-mono text-[#D39EAA]">
